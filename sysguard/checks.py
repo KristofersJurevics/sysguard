@@ -15,7 +15,8 @@ def evaluate_memory(meminfo: dict[str, int], warn_below: float = 20.0,
                     critical_below: float = 10.0) -> Finding:
     total = meminfo.get("MemTotal")
     available = meminfo.get("MemAvailable")
-    if not total or available is None:
+    if (total is None or total <= 0 or available is None
+            or available < 0 or available > total):
         return Finding("memory", "unknown", "MemTotal/MemAvailable missing or invalid")
     percent = 100.0 * available / total
     if percent < critical_below:

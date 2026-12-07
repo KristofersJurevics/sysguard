@@ -1,3 +1,5 @@
+import pytest
+
 import json
 
 from sysguard.cli import run
@@ -35,3 +37,16 @@ def test_run_text_output_lists_all_checks(capsys):
     assert code == 0
     for name in ("memory", "load", "disk", "ssh.root_login"):
         assert name in out
+
+
+@pytest.mark.parametrize("available", [-1, 5000])
+def test_invalid_memory_is_reported_as_unknown_with_injected_reader(available, monkeypatch, capsys):
+    reader = FakeReader()
+    monkeypatch.setattr(reader, "meminfo", lambda: f"MemTotal: 1000 kB\nMemAvailable: {available} kB\n")
+    monkeypatch.setattr(reader, "ssh_config", lambda: "PermitRootLogin no\n")
+    assert run(["--format", "json", "--fail-on", "critical"], reader=reader) == 0
+    report = json.loads(capsys.readouterr().out)
+    memory = next(f for f in report["findings"] if f["check"] == "memory")
+    assert memory["severity"] == "unknown"
+    assert memory["detail"] == {}
+    assert report["summary"]["worst"] == "unknown"

@@ -28,6 +28,8 @@ python3 -m sysguard --format json --fail-on none
 | `--fail-on none` / `warning` / `critical` | Minimum severity that produces exit code `1`. |
 | `--disk-path PATH` | Filesystem to measure (default `/`). |
 
+Invalid or missing memory readings produce `severity="unknown"` without a percentage. Negative proc values are ignored, and available memory above the total is invalid. An unknown result is not a healthy verdict: check that `/proc/meminfo` is readable and contains consistent `MemTotal`/`MemAvailable` fields, then rerun the check. The existing `--fail-on` warning/critical thresholds do not treat unknown readings as failures.
+
 ## Development
 
 Every behavior is added with RED → GREEN → REFACTOR: the failing test is run and observed before the implementation exists.
